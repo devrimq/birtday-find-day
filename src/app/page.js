@@ -1,101 +1,147 @@
-import Image from "next/image";
+"use client";
+import { useState } from "react";
+import BirthdayForm from "@/components/BirthdayForm";
+import getDateInfo from "@/utils/getDateInfo";
+import getZodiacSign from "@/utils/getZodiacSign";
+import useOnThisDay from "@/hooks/useOnThisDay";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 
 export default function Home() {
-  return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-semibold">
-              src/app/page.js
-            </code>
-            .
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+	const [selectedDate, setSelectedDate] = useState("");
+	const [formattedDate, setFormattedDate] = useState("");
+	const [weekday, setWeekday] = useState("");
+	const [zodiacSign, setZodiacSign] = useState("");
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:min-w-44"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-6 flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
-  );
+	const {
+		birthDayEvents,
+		sameYearSameDayBirths,
+		loading,
+		error,
+		refetchEvents,
+	} = useOnThisDay(selectedDate);
+
+	const handleDateSubmit = (date) => {
+		console.log("📌 Kullanıcının seçtiği tarih:", date);
+
+		const { dayName, monthName, formattedDate } = getDateInfo(date);
+
+		const dateObj = new Date(date);
+		if (isNaN(dateObj.getTime())) {
+			console.error("🚨 Hata: Geçersiz tarih seçildi!", date);
+			return;
+		}
+
+		const day = String(dateObj.getDate()).padStart(2, "0");
+		const month = String(dateObj.getMonth() + 1).padStart(2, "0");
+		const year = dateObj.getFullYear();
+
+		console.log(`📡 API'ye gidecek format: ${year}-${month}-${day}`);
+
+		setSelectedDate(`${year}-${month}-${day}`);
+		setFormattedDate(formattedDate);
+		setWeekday(dayName);
+		setZodiacSign(getZodiacSign(Number(day), Number(month)));
+	};
+
+	return (
+		<div className='flex flex-col h-screen w-screen'>
+			<Header />
+			{/* Ana içerik: flex-1 ile ekranı tam doldurur */}
+			<div className='flex flex-col flex-1 items-center justify-center p-4 sm:p-8 bg-gray-100'>
+				<h1 className='text-2xl sm:text-3xl font-bold text-center mb-4'>
+					🎂 Doğum Günü Bilgileri
+				</h1>
+
+				<div className='w-full max-w-md bg-white p-6 rounded-lg shadow-md'>
+					<BirthdayForm onSubmit={handleDateSubmit} />
+				</div>
+
+				{selectedDate && (
+					<div className='mt-6 w-full max-w-lg bg-white p-6 rounded-lg shadow-md'>
+						<p className='text-lg text-center'>
+							📅 <strong>{formattedDate}</strong> tarihinde doğdun! <br />
+							🗓 Haftanın günü: <strong>{weekday}</strong> <br />
+							🔮 Burcun: <strong>{zodiacSign}</strong>
+						</p>
+
+						{loading && (
+							<div className='flex flex-col items-center justify-center mt-4'>
+								<div className='w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin'></div>
+								<p className='mt-2 text-gray-600'>🔄 Lütfen bekleyin...</p>
+							</div>
+						)}
+
+						{/* 📌 Hata mesajı ve "Tekrar Dene" butonu */}
+						{error && (
+							<div className='flex flex-col items-center justify-center mt-4 p-4 bg-red-100 border border-red-400 rounded-lg shadow-md'>
+								<p className='text-4xl'>😢</p>
+								<p className='text-red-600 font-semibold mt-2'>{error}</p>
+								<button
+									onClick={refetchEvents}
+									className='mt-2 px-4 py-2 bg-red-500 text-white font-bold rounded-lg shadow-md hover:bg-red-600 transition'>
+									🔄 Tekrar Dene
+								</button>
+							</div>
+						)}
+
+						{/* Doğum günü olayları */}
+						{birthDayEvents?.length > 0 && (
+							<div className='mt-4 animate-fadeIn'>
+								<h2 className='text-xl font-bold text-center'>
+									📜 Doğduğun Günün Olayları
+								</h2>
+								<ul className='list-disc pl-5 text-left'>
+									{birthDayEvents.map((event, index) => (
+										<li key={index} className='mt-1 text-gray-700'>
+											<strong>{event.year}</strong> -{" "}
+											{event.link ? (
+												<a
+													href={event.link}
+													target='_blank'
+													rel='noopener noreferrer'
+													className='text-blue-600 hover:underline'>
+													{event.text}
+												</a>
+											) : (
+												event.text
+											)}
+										</li>
+									))}
+								</ul>
+							</div>
+						)}
+
+						{/* Aynı gün doğan ünlüler */}
+						{sameYearSameDayBirths?.length > 0 && (
+							<div className='mt-4'>
+								<h2 className='text-xl font-bold text-center'>
+									🎂 Seninle Aynı Gün Doğan Ünlüler
+								</h2>
+								<ul className='list-disc pl-5 text-left'>
+									{sameYearSameDayBirths.map((person, index) => (
+										<li key={index} className='mt-1 text-gray-700'>
+											<strong>{person.year}</strong> -{" "}
+											{person.link ? (
+												<a
+													href={person.link}
+													target='_blank'
+													rel='noopener noreferrer'
+													className='text-blue-600 hover:underline'>
+													{person.text}
+												</a>
+											) : (
+												person.text
+											)}
+										</li>
+									))}
+								</ul>
+							</div>
+						)}
+					</div>
+				)}
+			</div>
+			<Footer />
+		</div>
+	);
 }
